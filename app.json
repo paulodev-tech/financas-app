@@ -1,0 +1,6 @@
+{ "expo": {
+  "name": "Finanças", "slug": "financas-app", "version": "1.0.0", "orientation": "portrait",
+  "scheme": "financas-app", "userInterfaceStyle": "light", "newArchEnabled": true,
+  "ios": { "supportsTablet": true }, "android": { "package": "com.paulodev.financasapp" },
+  "web": { "bundler": "metro" }
+} }
