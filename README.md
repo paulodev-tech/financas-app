@@ -7,6 +7,8 @@ Aplicativo mobile de controle financeiro pessoal em **React Native + TypeScript 
 - Cartão de resumo com saldo, total de receitas e total de despesas
 - Lista de transações com exclusão individual
 - Persistência local com AsyncStorage (os dados ficam no aparelho)
+- Validação do formulário com mensagem de erro visível (valor aceita formatos como `1.234,56`)
+- Acessibilidade: rótulos nos campos e botões para leitores de tela
 
 ## Stack
 - React Native + Expo
@@ -29,6 +31,7 @@ src/
   hooks/        # estado e regras (useTransactions)
   services/     # persistência local
   types/        # tipos compartilhados
+  utils/        # conversão de valores digitados
 ```
 
 ## Autor
