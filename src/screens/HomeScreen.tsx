@@ -1,10 +1,17 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SummaryCard } from '../components/SummaryCard';
 import { TransactionItem } from '../components/TransactionItem';
 import { useTransactions } from '../hooks/useTransactions';
 import type { TransactionType } from '../types/transaction';
 import { parseAmountInput } from '../utils/amount';
+import { filterTransactions, type TransactionFilter } from '../utils/filterTransactions';
+
+const FILTERS: { value: TransactionFilter; label: string }[] = [
+  { value: 'all', label: 'Todas' },
+  { value: 'income', label: 'Receitas' },
+  { value: 'expense', label: 'Despesas' },
+];
 
 export function HomeScreen() {
   const { transactions, add, remove, summary } = useTransactions();
@@ -13,6 +20,14 @@ export function HomeScreen() {
   const [category, setCategory] = useState('Geral');
   const [type, setType] = useState<TransactionType>('expense');
   const [error, setError] = useState('');
+  const [filter, setFilter] = useState<TransactionFilter>('all');
+  const [search, setSearch] = useState('');
+
+  const visible = useMemo(
+    () => filterTransactions(transactions, filter, search),
+    [transactions, filter, search],
+  );
+  const isFiltering = filter !== 'all' || search.trim() !== '';
 
   function submit() {
     if (!title.trim()) {
@@ -99,12 +114,43 @@ export function HomeScreen() {
           <Text style={styles.buttonText}>Adicionar</Text>
         </Pressable>
       </View>
+      <TextInput
+        style={styles.input}
+        placeholder="Buscar por descrição ou categoria"
+        accessibilityLabel="Buscar transações"
+        value={search}
+        onChangeText={setSearch}
+        returnKeyType="search"
+      />
+      <View style={styles.row}>
+        {FILTERS.map((option) => (
+          <Pressable
+            key={option.value}
+            style={[styles.chip, filter === option.value && styles.chipActive]}
+            onPress={() => setFilter(option.value)}
+            accessibilityRole="button"
+            accessibilityLabel={`Mostrar ${option.label.toLowerCase()}`}
+            accessibilityState={{ selected: filter === option.value }}
+          >
+            <Text>{option.label}</Text>
+          </Pressable>
+        ))}
+        {isFiltering ? (
+          <Text style={styles.count} accessibilityLiveRegion="polite">
+            {visible.length} de {transactions.length}
+          </Text>
+        ) : null}
+      </View>
       <FlatList
-        data={transactions}
+        data={visible}
         keyExtractor={(i) => i.id}
         contentContainerStyle={{ gap: 10, paddingBottom: 24 }}
         ListEmptyComponent={
-          <Text style={styles.empty}>Nenhuma transação ainda. Adicione a primeira acima.</Text>
+          <Text style={styles.empty}>
+            {transactions.length === 0
+              ? 'Nenhuma transação ainda. Adicione a primeira acima.'
+              : 'Nenhuma transação encontrada para esse filtro.'}
+          </Text>
         }
         renderItem={({ item }) => <TransactionItem item={item} onRemove={remove} />}
       />
@@ -122,5 +168,6 @@ const styles = StyleSheet.create({
   button: { flex: 1, backgroundColor: '#137333', borderRadius: 12, padding: 14, alignItems: 'center' },
   buttonText: { color: '#fff', fontWeight: '700' },
   error: { color: '#b3261e' },
+  count: { color: '#666', marginLeft: 'auto' },
   empty: { color: '#666', textAlign: 'center', marginTop: 24 },
 });
