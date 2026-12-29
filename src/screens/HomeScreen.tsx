@@ -6,11 +6,19 @@ import { useTransactions } from '../hooks/useTransactions';
 import type { TransactionType } from '../types/transaction';
 import { parseAmountInput } from '../utils/amount';
 import { filterTransactions, type TransactionFilter } from '../utils/filterTransactions';
+import { sortTransactions, type TransactionSort } from '../utils/sortTransactions';
 
 const FILTERS: { value: TransactionFilter; label: string }[] = [
   { value: 'all', label: 'Todas' },
   { value: 'income', label: 'Receitas' },
   { value: 'expense', label: 'Despesas' },
+];
+
+const SORTS: { value: TransactionSort; label: string }[] = [
+  { value: 'recent', label: 'Mais recentes' },
+  { value: 'oldest', label: 'Mais antigas' },
+  { value: 'highest', label: 'Maior valor' },
+  { value: 'lowest', label: 'Menor valor' },
 ];
 
 export function HomeScreen() {
@@ -22,10 +30,11 @@ export function HomeScreen() {
   const [error, setError] = useState('');
   const [filter, setFilter] = useState<TransactionFilter>('all');
   const [search, setSearch] = useState('');
+  const [sort, setSort] = useState<TransactionSort>('recent');
 
   const visible = useMemo(
-    () => filterTransactions(transactions, filter, search),
-    [transactions, filter, search],
+    () => sortTransactions(filterTransactions(transactions, filter, search), sort),
+    [transactions, filter, search, sort],
   );
   const isFiltering = filter !== 'all' || search.trim() !== '';
 
@@ -141,6 +150,20 @@ export function HomeScreen() {
           </Text>
         ) : null}
       </View>
+      <View style={[styles.row, styles.sortRow]}>
+        {SORTS.map((option) => (
+          <Pressable
+            key={option.value}
+            style={[styles.chip, sort === option.value && styles.chipActive]}
+            onPress={() => setSort(option.value)}
+            accessibilityRole="button"
+            accessibilityLabel={`Ordenar por ${option.label.toLowerCase()}`}
+            accessibilityState={{ selected: sort === option.value }}
+          >
+            <Text>{option.label}</Text>
+          </Pressable>
+        ))}
+      </View>
       <FlatList
         data={visible}
         keyExtractor={(i) => i.id}
@@ -163,6 +186,7 @@ const styles = StyleSheet.create({
   heading: { fontSize: 28, fontWeight: '700' },
   input: { backgroundColor: '#fff', borderRadius: 12, padding: 14, borderWidth: 1, borderColor: '#dde3dd' },
   row: { flexDirection: 'row', gap: 10, alignItems: 'center' },
+  sortRow: { flexWrap: 'wrap' },
   chip: { paddingVertical: 10, paddingHorizontal: 14, borderRadius: 999, backgroundColor: '#e7ece7' },
   chipActive: { backgroundColor: '#b7d8c4' },
   button: { flex: 1, backgroundColor: '#137333', borderRadius: 12, padding: 14, alignItems: 'center' },
