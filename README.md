@@ -9,6 +9,7 @@ Aplicativo mobile de controle financeiro pessoal em **React Native + TypeScript 
 - Busca por descrição ou categoria (sem diferenciar acentos) e filtro por tipo: todas, receitas ou despesas
 - Ordenação da lista combinável com busca e filtro: mais recentes (padrão), mais antigas, maior valor ou menor valor
 - Resumo de despesas por categoria no topo da lista: total, participação percentual e barra proporcional, acompanhando a busca e o filtro atuais
+- Comparativo do mês atual com o mês anterior no topo da lista: receitas, despesas e saldo dos dois meses, com a variação percentual de cada um
 - Persistência local com AsyncStorage (os dados ficam no aparelho)
 - Validação do formulário com mensagem de erro visível (valor aceita formatos como `1.234,56`)
 - Acessibilidade: rótulos nos campos e botões para leitores de tela
@@ -34,7 +35,7 @@ src/
   hooks/        # estado e regras (useTransactions)
   services/     # persistência local
   types/        # tipos compartilhados
-  utils/        # conversão de valores digitados, filtros, ordenação e resumo por categoria
+  utils/        # conversão de valores digitados, filtros, ordenação, resumo por categoria e comparativo mensal
 ```
 
 ## Autor
