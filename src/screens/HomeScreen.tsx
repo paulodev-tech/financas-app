@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { CategorySummary } from '../components/CategorySummary';
+import { MonthComparison } from '../components/MonthComparison';
 import { SummaryCard } from '../components/SummaryCard';
 import { TransactionItem } from '../components/TransactionItem';
 import { useTransactions } from '../hooks/useTransactions';
@@ -8,6 +9,7 @@ import type { TransactionType } from '../types/transaction';
 import { parseAmountInput } from '../utils/amount';
 import { summarizeByCategory } from '../utils/categorySummary';
 import { filterTransactions, type TransactionFilter } from '../utils/filterTransactions';
+import { compareMonths } from '../utils/monthComparison';
 import { sortTransactions, type TransactionSort } from '../utils/sortTransactions';
 
 const FILTERS: { value: TransactionFilter; label: string }[] = [
@@ -41,6 +43,8 @@ export function HomeScreen() {
   const isFiltering = filter !== 'all' || search.trim() !== '';
   // O resumo acompanha o que está visível: busca e filtro mudam os totais.
   const categorySummary = useMemo(() => summarizeByCategory(visible), [visible]);
+  // O comparativo mensal usa todas as transações: busca e filtro não o alteram.
+  const monthComparison = useMemo(() => compareMonths(transactions), [transactions]);
 
   function submit() {
     if (!title.trim()) {
@@ -172,7 +176,12 @@ export function HomeScreen() {
         data={visible}
         keyExtractor={(i) => i.id}
         contentContainerStyle={{ gap: 10, paddingBottom: 24 }}
-        ListHeaderComponent={<CategorySummary items={categorySummary} />}
+        ListHeaderComponent={
+          <View style={{ gap: 10 }}>
+            <MonthComparison data={monthComparison} />
+            <CategorySummary items={categorySummary} />
+          </View>
+        }
         ListEmptyComponent={
           <Text style={styles.empty}>
             {transactions.length === 0
