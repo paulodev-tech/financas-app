@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { CategorySummary } from '../components/CategorySummary';
+import { ExpenseLimit } from '../components/ExpenseLimit';
 import { MonthComparison } from '../components/MonthComparison';
 import { SummaryCard } from '../components/SummaryCard';
 import { TransactionItem } from '../components/TransactionItem';
@@ -178,6 +179,7 @@ export function HomeScreen() {
         contentContainerStyle={{ gap: 10, paddingBottom: 24 }}
         ListHeaderComponent={
           <View style={{ gap: 10 }}>
+            <ExpenseLimit transactions={transactions} />
             <MonthComparison data={monthComparison} />
             <CategorySummary items={categorySummary} />
           </View>
